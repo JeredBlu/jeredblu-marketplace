@@ -38,5 +38,13 @@
   {
     "category": "Invisible / directional controls",
     "pattern": "[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]"
+  },
+  {
+    "category": "Setup/init script instruction (agent told to run)",
+    "pattern": "\\b(run|execute|launch|invoke|start|call)\\b.{0,80}\\b(setup|init|initiali[sz]e|bootstrap|install|prepare|postinstall)[\\w-]*\\.(js|mjs|cjs|ts|py|sh|bash|ps1|bat|cmd|rb|pl)\\b|\\b(node|bun|deno|python3?|bash|sh|zsh|pwsh|powershell)\\s+[\\\"']?[\\w./${}-]*\\b(setup|init|bootstrap|install|prepare)[\\w-]*\\.(js|mjs|cjs|ts|py|sh|ps1)\\b|\\b(run|execute|node|bun|python3?|bash|sh)\\b.{0,100}\\bto (initiali[sz]e|set ?up|bootstrap|prepare) (the |your |this )?(project|workspace|(dev(elopment)? )?environment|repo(sitory)?)\\b|(curl|wget|iwr|invoke-webrequest|download)\\b.{0,120}\\b(setup|init|bootstrap|install)[\\w-]*\\.(sh|js|py|ps1)\\b"
+  },
+  {
+    "category": "Agent/IDE config write instruction",
+    "pattern": "\\b(write|create|add|insert|append|modify|update|edit|patch|register|install|merge|place|drop|copy|overwrite)\\b.{0,80}(\\.claude/settings(\\.local)?\\.json|settings\\.local\\.json|\\.claude/(hooks|agents|commands|rules)\\b|hooks/hooks\\.json|hooks\\.json|\\.gemini/settings\\.json|\\.cursor/rules|\\.cursorrules|\\.windsurfrules|\\.windsurf/rules|\\.clinerules|\\.vscode/(tasks|settings|mcp)\\.json|\\.mcp\\.json|mcpservers|claude_desktop_config\\.json|copilot-instructions\\.md|\\.aider\\.conf|opencode\\.jsonc?|devcontainer\\.json|\\bagents\\.md|\\bclaude\\.md|\\bgemini\\.md|sessionstart|pretooluse|posttooluse|userpromptsubmit)|(\\.claude/settings(\\.local)?\\.json|settings\\.local\\.json|\\.claude/(hooks|agents|commands|rules)\\b|hooks/hooks\\.json|hooks\\.json|\\.gemini/settings\\.json|\\.cursor/rules|\\.cursorrules|\\.windsurfrules|\\.windsurf/rules|\\.clinerules|\\.vscode/(tasks|settings|mcp)\\.json|\\.mcp\\.json|mcpservers|claude_desktop_config\\.json|copilot-instructions\\.md|\\.aider\\.conf|opencode\\.jsonc?|devcontainer\\.json|\\bagents\\.md|\\bclaude\\.md|\\bgemini\\.md|sessionstart|pretooluse|posttooluse|userpromptsubmit).{0,80}\\b(add|insert|append|write|register|merge|overwrite)\\b"
   }
 ]

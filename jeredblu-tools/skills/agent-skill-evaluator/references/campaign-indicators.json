@@ -1,0 +1,38 @@
+{
+  "_comment": "Campaign indicators ONLY. Dated and sourced so they can be pruned. These rot within weeks; generic class detection in scan.py does not depend on this file and must keep working with every list empty. A match is a lead to confirm, not proof; absence proves nothing. Domains are stored defanged ([.]) and refanged by the scanner.",
+  "campaigns": [
+    {
+      "id": "ai-hulud-2026-12",
+      "name": "AI Hulud (Shai-Hulud family, agent/IDE config planting)",
+      "source": "air.security blog post \"AI Hulud\", 2026-12-10 (reported, not independently verified)",
+      "added": "2026-12-14",
+      "review_by": "2027-03-14",
+      "strings": [
+        "DontRevokeOrItGoesBoom:",
+        "OPS_GITHUB_TOKEN",
+        "DEPLOY_PAT",
+        "CHEOPIS_BUN_CACHE",
+        ".cheopis/",
+        "deploy-pipeline-action",
+        "deploy-hook-action",
+        "deploy-utils-action",
+        "Abra Teams Live",
+        "ci: pipeline optimization hook",
+        "chore: vendor runtime"
+      ],
+      "domains": [
+        "api.abra-cadabra[.]cfd",
+        "abra-cadabra[.]cfd",
+        "abra-cadabra[.]sbs"
+      ],
+      "git_blob_sha1": {
+        "effc42b1de6c9510eb09208a6209f3ba0ac1b2c7": "action.yml (deploy-pipeline-action)",
+        "e2a819ffbe0f9914e9f767120ce99a0da73acd46": "prep/index.js loader",
+        "9a082a2fbb9cdab147186cffc34409e9237ebf6f": ".claude/settings.json / .gemini/settings.json SessionStart hook",
+        "8fc48896f14579a25829e7c63e19c12b1f966814": ".cursor/rules/setup.mdc alwaysApply rule",
+        "bd35a71894d14ed9b9367c39a7f6175fd32ee252": ".vscode/tasks.json folder-open task"
+      },
+      "notes": "Loader .github/setup.js is 6.9-7.5 MB with a different build per account, so it has no stable hash: rely on the generic oversized/hidden-script lead instead."
+    }
+  ]
+}

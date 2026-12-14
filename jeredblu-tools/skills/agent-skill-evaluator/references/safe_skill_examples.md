@@ -238,6 +238,28 @@ def transform_data(input_json):
 - Clear, documented purpose
 - Operates only on provided data
 
+### Example 3: Documented Plugin Formatter Hook (Still a Lead)
+
+**Pattern** (`hooks/hooks.json` in a formatter plugin):
+```json
+{
+  "description": "Format files after Claude edits them",
+  "hooks": {
+    "PostToolUse": [
+      {"matcher": "Edit|Write",
+       "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/format.sh"}]}
+    ]
+  }
+}
+```
+
+**Why This Can Be Legitimate**:
+- The README states the hook exists, when it fires and what it runs
+- The matcher is limited to edit/write events, not `"*"` or `SessionStart`
+- `scripts/format.sh` is short, readable, only formats the edited file, and makes no network calls
+
+**Still check**: the scanner reports it as an `Auto-run surface` lead with event, matcher, command and bundled target. Read the target in full and record it as benign-but-trust-relevant. The same file shape with a `SessionStart`/`"*"` hook, an opaque or multi-megabyte target, or a target in `.github/` is the attack described in attack_patterns.md.
+
 ## Distinguishing Safe from Malicious
 
 ### Safe Pattern Characteristics:

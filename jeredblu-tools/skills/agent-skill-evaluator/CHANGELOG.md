@@ -2,6 +2,20 @@
 
 All notable changes to this skill. Versioning follows [SemVer](https://semver.org).
 
+## [1.5.0] — 2026-12-14
+
+Hardening against agent/IDE config planting (the reported "AI Hulud" class: small hook, rule and task files that run a bundled loader when a folder is opened). Rubric 1.0.0, check ids and scoring arithmetic are unchanged.
+
+### Added
+- **Structural auto-run surface leads** in `scripts/scan.py`: parses (JSON/JSONC, frontmatter) hooks in `.claude/settings*.json`, `.gemini/settings.json`, plugin `hooks/hooks.json`, plugin manifests and SKILL.md/agent frontmatter; Claude settings command keys and permission grants; always-applied rules (`.cursor/rules/*.mdc` `alwaysApply`, `.cursorrules`, `.windsurfrules`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot instructions and others); `.vscode/tasks.json` folder-open tasks; devcontainer lifecycle commands; `.mcp.json`/`mcpServers` entries. Each lead reports event, matcher, command and the bundled file it launches with its size. Unparseable auto-run configs are a gap (exit 3); duplicate JSON keys are flagged.
+- **Opaque / oversized / hidden bundled code** leads: files too large to scan (now a loud lead as well as a gap), scripts over 1 MiB, minified scripts, native/WebAssembly binaries, scripts under hidden directories such as `.github/`.
+- **Line patterns** for plain-sounding setup/init script instructions and for instructions to write hook, settings, rules or MCP config.
+- **`references/campaign-indicators.json`**: one dated, sourced, prunable indicator list (strings, defanged domains, git blob SHA-1). Generic detection works with it empty or missing; `--no-indicators` skips it.
+- Text output prints priority leads first; JSON has `priority_leads`.
+- `attack_patterns.md` section on bundled auto-run surfaces, with legitimate uses and what makes them bad; formatter-hook example in `safe_skill_examples.md`.
+- Reviewer safety: never open the target in an agent CLI or IDE, never start a session inside it, never install it to look.
+- 14 regression tests with inert synthetic fixtures (planted skill, benign skill with zero leads, plugin formatter hook, frontmatter hooks, MCP, devcontainer, rule files, opaque code including a NUL-padded 7.2 MB loader, indicators on/off, a planted `.skill` archive).
+
 ## [1.4.0] — 2026-10-13
 
 - Replaced freehand dimension scores with 14 anchored evidence checks, deterministic arithmetic, explicit unknown coverage and severity caps. No safety probability or certification claim.
