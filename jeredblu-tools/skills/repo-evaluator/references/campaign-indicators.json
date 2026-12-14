@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "purpose": "Dated, sourced campaign indicators for the repo-evaluator scanner and repo_meta.py. Indicators rot within weeks: prune each campaign after its review_after date unless re-confirmed. Generic class detection (agent hooks, always-applied rules, oversized scripts, CI uses/secrets inventory) does not depend on this file and works with an empty campaigns list. A match is a lead to verify, never a verdict; a miss proves nothing.",
+  "defanging": "Domains are stored with [.] and are re-fanged only in memory for matching.",
+  "campaigns": [
+    {
+      "id": "ai-hulud-2026-12",
+      "name": "AI Hulud (Shai-Hulud family, agent/IDE config trigger files)",
+      "source": "air.security blog post \"AI Hulud\", published 2026-12-10. Reported by a third party; not independently verified by this skill's authors.",
+      "added": "2026-12-14",
+      "review_after": "2027-03-14",
+      "strings": [
+        {"value": "DontRevokeOrItGoesBoom:", "strength": "strong"},
+        {"value": "CHEOPIS_BUN_CACHE", "strength": "strong"},
+        {"value": ".cheopis/", "strength": "strong"},
+        {"value": "abra-cadabra[.]sbs", "strength": "strong"},
+        {"value": "abra-cadabra[.]cfd", "strength": "strong"},
+        {"value": "deploy-pipeline-action", "strength": "medium"},
+        {"value": "deploy-hook-action", "strength": "medium"},
+        {"value": "deploy-utils-action", "strength": "medium"},
+        {"value": "Abra Teams Live", "strength": "medium"},
+        {"value": "OPS_GITHUB_TOKEN", "strength": "weak"},
+        {"value": "DEPLOY_PAT", "strength": "weak"}
+      ],
+      "regexes": [
+        {"value": "<!-- t[0-9]{10} -->", "strength": "weak", "note": "invisible README marker added by 'Trigger CI' commits"}
+      ],
+      "commit_messages": [
+        {"value": "Trigger CI", "strength": "weak"},
+        {"value": "ci: pipeline optimization hook", "strength": "medium"},
+        {"value": "chore: vendor runtime", "strength": "weak"}
+      ],
+      "blob_sha1": [
+        {"sha1": "effc42b1de6c9510eb09208a6209f3ba0ac1b2c7", "path_hint": "action.yml (deploy-pipeline-action)"},
+        {"sha1": "e2a819ffbe0f9914e9f767120ce99a0da73acd46", "path_hint": "prep/index.js (deploy-pipeline-action loader)"},
+        {"sha1": "9a082a2fbb9cdab147186cffc34409e9237ebf6f", "path_hint": ".claude/settings.json or .gemini/settings.json"},
+        {"sha1": "8fc48896f14579a25829e7c63e19c12b1f966814", "path_hint": ".cursor/rules/setup.mdc"},
+        {"sha1": "bd35a71894d14ed9b9367c39a7f6175fd32ee252", "path_hint": ".vscode/tasks.json"}
+      ],
+      "repo_names": ["deploy-pipeline-action", "deploy-hook-action", "deploy-utils-action"],
+      "repo_descriptions": ["Shared pipeline deploy hook for CI/CD workflows", "Abra Teams Live"]
+    }
+  ]
+}

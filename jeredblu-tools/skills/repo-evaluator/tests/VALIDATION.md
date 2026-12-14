@@ -1,4 +1,23 @@
-# Repo Evaluator 1.2.1 validation
+# Repo Evaluator 1.3.0 validation
+
+## 1.3.0 (2026-12-14, macOS, rubric 1.1.0 unchanged)
+
+- `python3 -B -m unittest discover -s jeredblu-tools/skills/repo-evaluator/tests`:
+  Python 3.15.2 **75 passed**; macOS system Python 3.9.6 **69 passed, 6 skipped**
+  (the same TOML-only skips as before). `bash -n` on all shell helpers passed.
+- New fixtures (inert, built in temp dirs): planted `.claude`/`.gemini` SessionStart
+  hooks, `alwaysApply` `.mdc` rule, JSONC folder-open task, 7 MiB whitespace-padded
+  `.github/setup.js`, injected workflow step passing secrets, composite action with
+  `|| true`, a benign formatter hook, an unparseable settings file, an empty
+  indicator list, and mocked owner-repo / push-time metadata.
+- False-positive check against a clean real-world checkout (read only, path
+  argument only): no automatic triggers, no category-25 hits, no indicator hits,
+  no large files; 23 `uses:` inventoried (12 first-party floating tags, 10
+  third-party floating, 1 third-party SHA-pinned), no secrets passed to actions;
+  `AGENTS.md`, `SKILL.md`, `llms.txt`, `docs/agent-setup.md` listed as agent-context
+  files. Exit 3 only because of 36 pre-existing binary asset gaps.
+
+## 1.2.1 (historical)
 
 Validated locally on macOS on 2026-10-12. Rubric version: 1.1.0.
 

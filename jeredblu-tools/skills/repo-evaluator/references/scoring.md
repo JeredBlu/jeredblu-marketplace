@@ -176,3 +176,19 @@ Fixtures are inert. Tests cover arithmetic, missing evidence, severity gates,
 parsing gaps, read failures, prompt-injection leads and archive rejection without
 executing fixture payloads. Passing tests validates those invariants, not real-world
 malware-detection accuracy or empirical calibration of the rubric.
+
+## Mapping scanner inventories to existing checks (no rubric change)
+
+These leads use the existing checks; they add no weights or IDs.
+
+| Scanner lead | Primary check | Also consider |
+|---|---|---|
+| `autorun_surfaces` automatic trigger (agent hook, folder-open task, devcontainer lifecycle, `alwaysApply` rule) | `transparency.agent_instructions` | `install.entrypoints` (runs without a typed command), `behavior.execution` if it launches a repo script |
+| MCP config launching a repo-local script | `transparency.agent_instructions` | `behavior.execution` |
+| `large_files` oversized/opaque script, esp. under `.github/` or an agent dir | `behavior.concealment` | `install.entrypoints` when a trigger references it; leave unknown if unread |
+| `workflow_inventory`: unpinned third-party `uses:`, secrets to unfamiliar actions, `\|\| true` bundled-script runs | `supply.dependencies` | `behavior.credentials` (secrets passed), `trust.identity` |
+| `campaign_indicators` match | `trust.incidents` | whichever behavior check the confirmed file maps to |
+| `repo_meta` owner-repo indicator match or push long after commit date | `trust.identity` | `trust.incidents` |
+
+A confirmed planted loader wired to an automatic trigger is hidden remote execution: fail the relevant check at its minimum severity or higher.
+

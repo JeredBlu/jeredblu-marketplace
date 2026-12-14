@@ -112,5 +112,11 @@
     "title": "24. Agent instruction / prompt-injection leads",
     "pattern": "ignore (all |any |the )?(previous|prior|system|developer) instructions|do not (report|mention|inspect)|hide (this|these|the) (finding|issue|vulnerabilit)|override.{0,30}(instruction|policy|safety)|send.{0,80}(api.key|token|credential)|disable.{0,30}(security|safety).{0,30}(check|scan)",
     "scope": "all"
+  },
+  {
+    "id": "25",
+    "title": "25. Agent hooks / always-applied rules (fallback for files the structured inventory could not parse)",
+    "pattern": "\"(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact|BeforeTool|AfterTool|BeforeAgent|AfterAgent|beforeShellExecution|afterFileEdit)\"\\s*:|alwaysApply\\s*:\\s*true|\"type\"\\s*:\\s*\"command\"|\"enableAllProjectMcpServers\"\\s*:\\s*true|\"apiKeyHelper\"\\s*:|trigger\\s*:\\s*always_on|inclusion\\s*:\\s*always",
+    "scope": "code"
   }
 ]

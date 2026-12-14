@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-14
+- Agent/IDE auto-run surfaces (prompted by the reported "AI Hulud" agent-config campaign). The agent-file inventory now covers `.gemini/`, `.windsurf/`, `.opencode/`, `.aider*`, `.continue/`, `.roo/`, `.kiro/`, `.vscode/`, `.devcontainer/`, `.claude-plugin/`, plugin `hooks/hooks.json`, `SKILL.md`, `llms.txt`, Copilot instruction/prompt files and agent setup runbooks.
+- New structured `autorun_surfaces` inventory parses (as data only) settings/hooks JSON and JSONC, `.mdc`/Markdown frontmatter, `.vscode/tasks.json`, devcontainer lifecycle keys, MCP configs and `.aider` settings, and reports each trigger, event, matcher and the exact command, with a repo-local-script flag. Pattern category 25 is the fallback for files that fail to parse.
+- Oversized files are a loud `large_files` lead (path, size, extension, location) instead of a quiet skip, and text files up to 64 MiB are streamed for pattern and indicator leads. They stay recorded as not fully reviewed (exit 3). Large scripts in `.github/`, agent or hidden directories are listed even when under the read limit.
+- New `workflow_inventory` for workflows and composite actions: every `uses:` with owner, repository, ref, 40-hex SHA pinning, first-party/third-party/local/ownerless/docker classification, secrets passed, `secrets: inherit`, and `run` steps that execute a bundled script with `|| true`.
+- New dated, sourced `references/campaign-indicators.json` (strings, defanged domains, commit messages, git blob SHA-1s, owner-repo names/descriptions) feeding a separate `campaign_indicators` lead category. Class detection works with an empty list.
+- `repo_meta.py`: flags owner repositories whose name or description matches indicators, and compares GitHub push time with the checked-out commit's date, printing NOT CHECKED whenever it cannot tie the two to the same commit.
+- Docs: core rule forbids opening the checkout in an agent CLI/IDE or starting an agent session inside it; Step 4 lists the new surfaces; red flags 25–28; incident row; mapping of new leads to existing checks (rubric 1.1.0 unchanged).
+- 19 new regression tests with inert synthetic fixtures.
+
 ## 1.2.1 — 2026-10-12
 - Cargo.lock source-less workspace/path records are inventoried separately and never queried as crates.io packages. Git/alternate registry sources stay explicit manual-review gaps rather than being mapped by name to crates.io.
 - Star-history output now says NOT CHECKED; removed the unsupported universal claim about GitHub timestamp availability.

@@ -10,7 +10,9 @@ Usage: repo_meta.py <github-url | owner/repo> [checkout_dir]
   package actually point back to THIS repo?
 """
 import datetime as dt, json, os, re, stat, subprocess, sys, time, urllib.parse, urllib.request
+from pathlib import Path
 FAILURES = []
+INDICATORS = Path(__file__).resolve().parent.parent / "references" / "campaign-indicators.json"
 
 try:
     import tomllib
@@ -84,6 +86,101 @@ def star_timing():
     print("  Current totals are not evidence of organic or manipulated growth; no API-availability conclusion is made.")
 
 
+def load_repo_indicators(path=INDICATORS):
+    """Owner-repository name/description indicators from the dated campaign file."""
+    data = json.loads(Path(path).read_text())
+    names, descs = {}, {}
+    for c in data["campaigns"]:
+        for n in c.get("repo_names", []):
+            names[n.lower()] = c["id"]
+        for d in c.get("repo_descriptions", []):
+            descs[d.lower()] = c["id"]
+    return names, descs
+
+
+def campaign_repo_check(repos, owner_ok, path=INDICATORS):
+    """Exact name / description-substring match of the owner's repos against dated indicators."""
+    sec("Campaign indicators: owner repositories (dated data; leads, not verdicts)")
+    try:
+        names, descs = load_repo_indicators(path)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        FAILURES.append("campaign indicator file unusable: " + str(exc))
+        print("  NOT CHECKED: " + FAILURES[-1])
+        return []
+    if not owner_ok:
+        print("  NOT CHECKED: owner repository list unavailable (see warnings above)")
+        return []
+    if not names and not descs:
+        print("  no repository indicators loaded (empty campaign list); generic checks are unaffected")
+        return []
+    hits = []
+    for r in repos:
+        n = (r.get("name") or "").lower()
+        d = (r.get("description") or "").lower()
+        for name, cid in names.items():
+            if n == name:
+                hits.append((r.get("full_name"), "name", name, cid))
+        for desc, cid in descs.items():
+            if desc in d:
+                hits.append((r.get("full_name"), "description", desc, cid))
+    for full, kind, value, cid in hits:
+        print(f"  !! {full}: {kind} matches {cid} indicator '{value}' (possible stolen-token staging repo; verify)")
+    if not hits:
+        print(f"  no matches among the {len(repos)} owner repos fetched (first page, sorted by push; not exhaustive)")
+    return hits
+
+
+def local_head(checkout):
+    """HEAD sha and committer date of the fetched checkout, read without hooks or fsmonitor."""
+    try:
+        out = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", checkout,
+                              "log", "-1", "--no-show-signature", "--format=%H%x09%cI"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    fields = out.stdout.strip().split("\t")
+    if out.returncode or len(fields) != 2 or not re.fullmatch(r"[0-9a-f]{40}", fields[0]):
+        return None
+    return fields[0], fields[1]
+
+
+def push_vs_commit(R, checkout, branch):
+    """Compare GitHub's recorded push time for the checked-out commit with its committer date.
+    Prints NOT CHECKED (never a guess) whenever the two cannot be tied to the same commit."""
+    sec("Push time vs commit date (backdated commits reuse old dates; only push time reveals them)")
+    if not checkout or not os.path.isdir(checkout):
+        print("  NOT CHECKED: no checkout path given, so the commit date is unknown")
+        return None
+    head = local_head(checkout)
+    if not head:
+        print("  NOT CHECKED: could not read HEAD of the checkout")
+        return None
+    sha, committed = head
+    acts = gh(f"repos/{R}/activity?ref={urllib.parse.quote('refs/heads/' + branch, safe='')}&per_page=100",
+              optional_missing=True)
+    if not isinstance(acts, list):
+        print("  NOT CHECKED: push activity unavailable; push time and commit date not compared")
+        return None
+    match = next((a for a in acts if isinstance(a, dict) and a.get("after") == sha), None)
+    if not match or not match.get("timestamp"):
+        print(f"  NOT CHECKED: commit {sha[:12]} not among the {len(acts)} recorded pushes to {branch} "
+              "(tag checkout, older push, or activity window); not compared")
+        return None
+    try:
+        delta = (dt.datetime.fromisoformat(match["timestamp"].replace("Z", "+00:00"))
+                 - dt.datetime.fromisoformat(committed.replace("Z", "+00:00")))
+    except ValueError:
+        print("  NOT CHECKED: unparseable timestamps; not compared")
+        return None
+    hours = delta.total_seconds() / 3600
+    if hours > 24:
+        print(f"  !! commit {sha[:12]} committed {committed} but pushed {match['timestamp']} ({hours / 24:.1f} days later)."
+              " Backdated metadata or a late push of old work; read what that push changed.")
+    else:
+        print(f"  commit {sha[:12]}: pushed {match['timestamp']}, committed {committed} (consistent within 24 h)")
+    return delta.total_seconds()
+
+
 def parse_spec(s):
     s = re.sub(r"^(https?://)?(www\.)?github\.com/", "", s.strip()).rstrip("/")
     s = re.sub(r"\.git$", "", s)
@@ -126,10 +223,14 @@ def main():
     if u.get("created_at"):
         print(f"  account created: {u['created_at'][:10]} ({days_since(u['created_at'])} days)   followers: {u.get('followers')}   public repos: {u.get('public_repos')}")
     print(f"  blog: {u.get('blog') or '-'}   bio: {(u.get('bio') or '-')[:140]}")
-    repos = gh(f"users/{m['owner']['login']}/repos?per_page=100&sort=pushed") or []
+    repos_raw = gh(f"users/{m['owner']['login']}/repos?per_page=100&sort=pushed")
+    repos = repos_raw if isinstance(repos_raw, list) else []
     print("  top repos:")
     for r in sorted(repos, key=lambda r: -r["stargazers_count"])[:5]:
         print(f"    {r['stargazers_count']}★  {r['full_name']}{' (fork)' if r['fork'] else ''}")
+
+    campaign_repo_check(repos, isinstance(repos_raw, list))
+    push_vs_commit(R, DIR, m["default_branch"])
 
     sec("Languages")
     langs = gh(f"repos/{R}/languages") or {}
