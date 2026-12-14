@@ -149,6 +149,7 @@ Security assessment for this skill please: [attach .skill file]
 The evaluator will:
 - Acquire the skill as data and validate archive paths before extraction
 - Analyze SKILL.md for prompt injections
+- Flag bundled auto-run files (agent hooks, always-applied rules, editor folder-open tasks, MCP entries) and the script each one launches
 - Review instructions, scripts, and references without executing the target
 - Record community/provenance evidence or prominently disclose missing research
 - Generate a per-check evidence ledger and calculated score with separate review coverage
@@ -175,6 +176,7 @@ Is this MCP safe to use? https://github.com/org/mcp-repo
 The evaluator will:
 - Identify the intended deployment: local stdio, local HTTP, or remote HTTP
 - Review source, tool permissions, authentication, credentials, and data flows without starting the server
+- Inventory agent and editor auto-run files and CI actions in the repository, and compare the documented launch command with the reviewed source
 - Separate observed source behavior from unverified hosted-service claims
 - Gather relevant provenance/community evidence; research alternatives when requested
 - Generate a per-check evidence ledger and calculated score with separate review coverage
@@ -204,6 +206,7 @@ The evaluator will:
 - Clone the repo inertly (no hooks, no submodules) — it never installs, builds, or runs anything
 - Evaluate the install path you'd actually use (Homebrew recipe, `curl | sh` script, npm/pip package, release download)
 - Scan for 20+ danger categories and list every web address the code references
+- List every file that makes an AI coding tool or editor run something on its own (session hooks, always-applied rules, folder-open tasks), oversized scripts, and each CI action with the secrets it receives
 - Check dependencies for known vulnerabilities (OSV.dev) and risky sources
 - Check the maintainer, releases, security advisories, look-alike repos, and community reviews
 - Optionally inspect a release .zip/.dmg/.pkg without opening it (asks before downloading)

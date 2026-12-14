@@ -1,5 +1,30 @@
 # Changelog — jeredblu-tools
 
+## 1.8.0 (2026-12-14)
+
+- **All three evaluators now look for agent and IDE auto-run files.** Prompted
+  by the reported "AI Hulud" campaign, where a repository carries small config
+  files that make an AI coding tool or editor run a bundled script the moment
+  the folder is opened (Claude Code and Gemini session hooks, always-applied
+  Cursor rules, VS Code folder-open tasks), plus an injected CI step.
+  - **repo-evaluator 1.3.0:** structured inventory of every auto-run trigger
+    with its exact command; oversized scripts are reported loudly instead of
+    skipped; every workflow action is listed with owner, pinning and the
+    secrets it receives; push time is compared with commit dates; a dated,
+    sourced indicator list for the campaign.
+  - **agent-skill-evaluator 1.5.0:** hooks, always-applied rules, folder-open
+    tasks, devcontainer commands and MCP entries bundled with a skill or
+    plugin are priority leads, each with the file it launches; opaque,
+    oversized and hidden bundled code is flagged.
+  - **mcp-evaluator 1.2.0:** new `autorun_inventory.py` helper inventories the
+    same surfaces and workflow actions in an MCP server repository, and the
+    review compares the documented launch command with the reviewed source.
+- Reviewer safety rule in all three: never open the target in an agent CLI or
+  IDE, and never start an agent session inside it.
+- Rubrics and scoring are unchanged. These are static leads for a reviewer to
+  confirm or dismiss, tested on synthetic fixtures, not on live samples of the
+  campaign.
+
 ## 1.5.0 (2026-09-23)
 
 - **prd-creator: deeper, more conversational discovery.** Validated with a new
