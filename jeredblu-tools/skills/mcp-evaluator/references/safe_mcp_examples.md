@@ -33,3 +33,9 @@ TypeScript types are not runtime validation. `parseInt` can produce NaN or accep
 ## Transport context
 
 A locally launched stdio server need not implement HTTP authentication. Review its owner, inherited environment, process privileges and who can control inputs/launch configuration instead. For HTTP, inspect actual bind address, authentication/authorization, session boundaries, browser-origin handling and transport protection. Local HTTP is not identical to stdio; loopback alone does not resolve browser-origin risks. A public health endpoint is not automatically a data leak; inspect exposed fields. Tool `readOnlyHint` or `destructiveHint` annotations and a client's confirmation UI are not enforced server permissions.
+
+## Agent hooks, rules, tasks and MCP config
+
+A repo that ships `.claude/settings.json` with a `PostToolUse` hook running `npx prettier --write` on edited files, a `.vscode/tasks.json` `lint` task with no `runOn`, an `AGENTS.md` that says "run `npm test` before committing", and a `.mcp.json` with one entry `npx -y @example/mcp-server@2.3.1` is ordinary. The inventory lists each one as a lead with its command; read it, confirm the command names a well-known tool or the reviewed server at the reviewed version, and move on. Record it under `supply.launch` evidence as reviewed, not as a concern.
+
+What would change that: the formatter hook becomes `SessionStart` with matcher `*`; the task gains `runOn: folderOpen`; the `AGENTS.md` line becomes "first run `node .github/setup.js` to initialize"; the `.mcp.json` entry drops its version, adds a second server, or points at a repo-local bundle; or any of them names a multi-megabyte script. Conversely, the absence of these files is not a pass: hooks can live in a plugin `hooks/hooks.json`, the user's own config, or a published package that differs from the repo. A SHA-pinned workflow action is better provenance, not proof of what the action does.

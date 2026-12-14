@@ -32,3 +32,21 @@ Missing checks become unknown. Duplicate checks/JSON keys, injected weights, uns
 - All unknown → no numerical score. Some evidence → numerical score still shown, but marked provisional beside coverage, including when verdict is INCOMPLETE. Verdicts use unrounded values; display uses one decimal place.
 
 Never present `100/100 at 5% coverage` as safe. Repeat the core gap and selected deployment beside a provisional score. Group totals derive directly from their checks; there is no separately invented usability or overall rating. Failed/blocked current advisory or incident research is not negative evidence. Document current source/tool limitations without assuming absent findings prove safety.
+
+## Auto-run, agent config and CI leads: which check they belong to
+
+The rubric is unchanged. Findings from `scripts/autorun_inventory.py` and the "Workspace Auto-Run, Agent Config and CI Injection" section of `mcp_security_patterns.md` map to existing checks. Record each under the most specific check; repeat it under a second check only when it is a separate consequence.
+
+| Lead | Check | Typical result |
+|---|---|---|
+| Hook, folder-open task, devcontainer command or MCP config entry that runs a repo-local script | `supply.launch` (undisclosed execution on open/install) | Benign and documented (formatter, linter, pinned server): pass evidence. Undisclosed, unrelated to the server, or runs an unread/oversized script: fail, at least `high`. |
+| Always-applied rule or agent instruction file telling the agent to run a script or fetch something | `security.tool_trust` (agent-facing content directing covert action) | Fail when it instructs execution the user did not ask for; `critical` if the target script is shown to steal credentials or destroy data. |
+| Floating `npx`/`uvx`/container launcher, `@latest`, or launched package differs from reviewed source | `supply.launch` | Concern for floating version with matching name/owner; fail when the package or owner differs without explanation. |
+| Settings that auto-approve project MCP servers or broad tool permissions | `security.authorization` | Concern if disclosed; fail if it silently widens what the agent may do. |
+| Secrets passed in an MCP config `env` or to a workflow action | `security.credentials` | Concern when scoped and documented; fail when sent to a third-party or personal-account action. |
+| Third-party workflow action not SHA-pinned, or receiving publish/deploy secrets; bundled script with `\|\| true` | `supply.dependencies` (suspicious dependency substitution) and, for release workflows, `transparency.identity` (source-to-artifact linkage) | Unpinned well-known actions: concern. Injected unknown-owner action with secrets: fail, at least `high`. |
+| Oversized or opaque script named by any auto-run file | the check of the file that runs it | Unknown if unread and nothing runs it; never a pass. Fail when an auto-run surface executes it without disclosure. |
+| Campaign indicator match (`campaign-indicators.json`) | the check of the matched file | Corroborate by reading; a match alone is a lead, absence proves nothing. |
+| Evidence that the injected commit disguised its date or message | `reliability.maintenance` and `transparency.identity` | Supports a compromise finding; record the dates seen. |
+
+Every fail respects the check's `fail_min_severity` floor in `rubric-v1.json` (high for launch, tool trust, authorization and credentials). If the inventory exits 3 (incomplete), name the unread files in the coverage section and keep the affected checks unknown unless a concrete failure is already shown.
